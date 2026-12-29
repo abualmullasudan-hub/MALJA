@@ -15,10 +15,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
+      - name: Find project
+        run: |
+          if [ -z "$(find . -name settings.gradle)" ]; then
+            find . -name '*.zip' -exec unzip -o -q {} -d _src \;
+          fi
+          f=$(find . -name settings.gradle | head -n 1)
+          if [ -z "$f" ]; then
+            echo "settings.gradle not found. Files in repo:"
+            find . -type f -not -path './.git/*'
+            exit 1
+          fi
+          echo "DIR=$(dirname "$f")" >> "$GITHUB_ENV"
       - name: Build APK
+        working-directory: ${{ env.DIR }}
         run: gradle :app:assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: tujjar-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          path: "**/app/build/outputs/apk/release/app-release.apk"
           if-no-files-found: error
