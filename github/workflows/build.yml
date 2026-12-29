@@ -1,16 +1,24 @@
 name: Build APK
-on: [push, workflow_dispatch]
+on:
+  push:
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o madinat-al-tujjar.zip -d project
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
+        with:
+          distribution: temurin
+          java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "8.7" }
-      - run: gradle -p project assembleRelease
-      - run: cp project/app/build/outputs/apk/release/app-release.apk tujjar.apk
+        with:
+          gradle-version: "8.7"
+      - name: Build APK
+        run: gradle :app:assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
-        with: { name: tujjar-apk, path: tujjar.apk }
+        with:
+          name: tujjar-apk
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
